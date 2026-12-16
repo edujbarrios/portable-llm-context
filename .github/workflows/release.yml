@@ -13,9 +13,9 @@ permissions:
 
 jobs:
   build:
-    # The push path is a one-time bootstrap for the initial publication.
+    # The push path is a guarded trigger for this specific release.
     if: >-
-      github.event_name == 'release' || github.event.head_commit.message == 'ci: retry initial PyPI publication v0.1.0'
+      github.event_name == 'release' || github.event.head_commit.message == 'release: portable LLM context v0.2.0'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
           python -m pip install -e .
       - name: Verify release tag matches package version
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name || 'v0.1.0' }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || 'v0.2.0' }}
         run: |
           python -c "import os, importlib.metadata as m; tag = os.environ['RELEASE_TAG']; version = m.version('portable-llm-context'); assert tag == 'v' + version, f'Tag {tag} does not match v{version}'"
       - name: Run tests
@@ -39,6 +39,9 @@ jobs:
         run: |
           python -m build
           python -m twine check --strict dist/*
+          python -m venv /tmp/wheel-check
+          /tmp/wheel-check/bin/python -m pip install --no-deps dist/*.whl
+          /tmp/wheel-check/bin/python -c "from portable_llm_context import export; assert 'Smoke test' in export({'summary': 'Smoke test'})"
       - uses: actions/upload-artifact@v4
         with:
           name: python-distributions
@@ -65,8 +68,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Record the initial release on GitHub
+      - name: Record the release on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.1.0 — Initial Release" --notes "Initial MIT-licensed alpha with structured context validation, Markdown and JSON export, and zero runtime dependencies."
+          gh release create v0.2.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.2.0 — In-chat improvements" --notes "Simplified export API, heuristic privacy filtering, context merging, and PyPI-first documentation."

@@ -45,7 +45,7 @@ class ContextTests(unittest.TestCase):
             export_context({"summary": "x"}, format="xml")
 
     def test_prompt(self):
-        self.assertIn("print(export_context", export_prompt())
+        self.assertIn("print(export(context))", export_prompt())
 
 
 if __name__ == "__main__":

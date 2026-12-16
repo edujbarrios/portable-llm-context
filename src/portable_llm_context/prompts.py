@@ -16,11 +16,13 @@ optional string 'source', and optional lists of strings: 'goals', 'facts',
 'decisions', 'constraints', 'preferences', 'artifacts', 'open_questions',
 'next_steps'. Use actual extracted values, not placeholders.
 
-If portable-llm-context is installed and Python execution is available, execute:
-    from portable_llm_context import export_context
-    print(export_context(context, format="markdown"))
+If Python execution and package installation are available, install with:
+    !pip install portable-llm-context
+Then execute:
+    from portable_llm_context import export
+    print(export(context))
 where context is the dictionary you constructed. Present the returned text in
 one copyable Markdown code block; optionally export a .md or .json file on
-request. Never claim execution if it failed. If Python is unavailable, state
+request. Review the result for sensitive information even with privacy filtering. Never claim execution if it failed. If Python is unavailable, state
 that and offer a clearly labeled manual Markdown handoff.
 """
