@@ -9,8 +9,8 @@ An open-source, zero-runtime-dependency Python library for transferring structur
 ## Developer installation (editable)
 
 ```bash
-git clone https://github.com/edujbarrios/-portable-llm-context.git
-cd -- -portable-llm-context
+git clone https://github.com/edujbarrios/portable-llm-context.git
+cd portable-llm-context
 python -m pip install -e .
 ```
 
@@ -30,7 +30,7 @@ placeholder with actual extracted values (a dict with a required summary
 string and optional source string and lists of strings for goals, facts,
 decisions, constraints, preferences, artifacts, open_questions, next_steps).
 
-!pip install -e git+https://github.com/edujbarrios/-portable-llm-context.git#egg=portable-llm-context
+!pip install -e git+https://github.com/edujbarrios/portable-llm-context.git#egg=portable-llm-context
 
 from portable_llm_context import export_context
 print(export_context(context, format="markdown"))
