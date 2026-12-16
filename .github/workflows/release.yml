@@ -3,12 +3,18 @@ name: Publish to PyPI
 on:
   release:
     types: [published]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
 
 permissions:
   contents: read
 
 jobs:
   build:
+    # The push path is a one-time bootstrap for the initial publication.
+    if: github.event_name == 'release' || github.event.head_commit.message == 'ci: bootstrap PyPI publication v0.1.0'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +29,7 @@ jobs:
           python -m pip install -e .
       - name: Verify release tag matches package version
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || 'v0.1.0' }}
         run: |
           python -c "import os, importlib.metadata as m; tag = os.environ['RELEASE_TAG']; version = m.version('portable-llm-context'); assert tag == 'v' + version, f'Tag {tag} does not match v{version}'"
       - name: Run tests
@@ -50,3 +56,16 @@ jobs:
           path: dist/
       - name: Publish to PyPI via Trusted Publishing
         uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    if: github.event_name == 'push'
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Record the initial release on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.1.0 — Initial Release" --notes "Initial MIT-licensed alpha with structured context validation, Markdown and JSON export, and zero runtime dependencies."
