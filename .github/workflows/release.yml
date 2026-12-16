@@ -14,7 +14,8 @@ permissions:
 jobs:
   build:
     # The push path is a one-time bootstrap for the initial publication.
-    if: github.event_name == 'release' || github.event.head_commit.message == 'ci: bootstrap PyPI publication v0.1.0'
+    if: >-
+      github.event_name == 'release' || github.event.head_commit.message == 'ci: retry initial PyPI publication v0.1.0'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
