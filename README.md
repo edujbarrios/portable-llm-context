@@ -6,7 +6,7 @@ An open-source, zero-runtime-dependency Python library for transferring structur
 
 > Alpha (0.1.0). Not published on PyPI yet.
 
-## Install from source (editable)
+## Developer installation (editable)
 
 ```bash
 git clone https://github.com/edujbarrios/-portable-llm-context.git
@@ -14,7 +14,9 @@ cd -- -portable-llm-context
 python -m pip install -e .
 ```
 
-## In-chat workflow
+## In-chat workflow (recommended)
+
+The end user does not need to use a terminal, write a context dictionary manually, or run the CLI. Paste the request into the source chat, then copy the exported text into the destination chat.
 
 Paste the following into a chat with Python execution enabled. The host needs Git, access to the repository, and permission to install packages. The first step installs from GitHub in editable mode, not PyPI.
 
@@ -43,18 +45,17 @@ sandboxes GitHub access or package installation may fail. You can instead
 download the repository as a ZIP, extract it, and install with
 `python -m pip install -e /path/to/extracted/repository` if supported.
 
-## Python API
+## Python API (optional, for developers)
 
 ```python
 from portable_llm_context import Context, export_context, load_context
 
 context = Context(
-    summary="Develop a portable context library.",
-    source="ChatGPT",
-    goals=["Continue in another chat"],
-    decisions=["Use the MIT license"],
-    constraints=["No runtime dependencies"],
-    next_steps=["Evaluate context retention"],
+    summary="Plan a fictional three-day trip to Lisbon.",
+    goals=["Explore the city on foot"],
+    decisions=["Stay near the city center"],
+    constraints=["Keep the total budget below EUR 400"],
+    next_steps=["Choose accommodation"],
 )
 
 # Copy/paste
@@ -71,13 +72,45 @@ restored = load_context("context.json")
 Use `max_chars=8000` for a hard character budget. Oversized exports raise
 an error; they are never silently truncated. This is not a token counter.
 
-## CLI
+## CLI (optional, for developers)
+
+The CLI is not required for transferring context between chats.
 
 ```bash
 portable-llm-context prompt
 portable-llm-context export context.json --output context.md
 python -m unittest discover -s tests -v
 ```
+
+## Example output (fictional conversation)
+
+```markdown
+# Portable LLM Context
+
+Schema version: 1.0
+
+## Summary
+
+Plan a fictional three-day trip to Lisbon.
+
+## Goals
+
+- Explore the city on foot
+
+## Decisions
+
+- Stay near the city center
+
+## Constraints
+
+- Keep the total budget below EUR 400
+
+## Next steps
+
+- Choose accommodation
+```
+
+This is an illustrative, fictional handoff, not a real user conversation.
 
 ## Architecture
 
