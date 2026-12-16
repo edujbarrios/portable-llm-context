@@ -2,6 +2,18 @@
 
 **Different models. Same knowledge.**
 
+[![PyPI](https://img.shields.io/pypi/v/portable-llm-context?logo=pypi&logoColor=white)](https://pypi.org/project/portable-llm-context/)
+[![Python versions](https://img.shields.io/pypi/pyversions/portable-llm-context?logo=python&logoColor=white)](https://pypi.org/project/portable-llm-context/)
+[![PyPI downloads](https://img.shields.io/pypi/dm/portable-llm-context)](https://pypi.org/project/portable-llm-context/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+### Tested on
+
+[![Claude](https://img.shields.io/badge/Tested%20on-Claude-D97757?logo=claude&logoColor=white)](https://claude.ai/)
+[![Claude Code](https://img.shields.io/badge/Tested%20on-Claude%20Code-D97757?logo=claude&logoColor=white)](https://claude.com/product/claude-code)
+
+Compatibility is based on maintainer testing; package installation depends on the host's Python and network permissions.
+
 An open-source Python library for transferring structured context between LLM conversations. No extra API keys, no external services, and no runtime dependencies.
 
 > Alpha (0.2.0). Package installation requires a published version and a compatible Python environment.
