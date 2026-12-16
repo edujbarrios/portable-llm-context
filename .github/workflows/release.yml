@@ -15,7 +15,7 @@ jobs:
   build:
     # The push path is a guarded trigger for this specific release.
     if: >-
-      github.event_name == 'release' || github.event.head_commit.message == 'release: portable LLM context v0.2.0'
+      github.event_name == 'release' || github.event.head_commit.message == 'ci: match PyPI trusted publisher environment for v0.2.0'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,6 +51,9 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/portable-llm-context/
     permissions:
       id-token: write
     steps:
