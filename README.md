@@ -3,8 +3,6 @@
 **Different models. Same knowledge.**
 
 [![PyPI](https://img.shields.io/pypi/v/portable-llm-context?logo=pypi&logoColor=white)](https://pypi.org/project/portable-llm-context/)
-[![Python versions](https://img.shields.io/pypi/pyversions/portable-llm-context?logo=python&logoColor=white)](https://pypi.org/project/portable-llm-context/)
-[![PyPI downloads](https://img.shields.io/pypi/dm/portable-llm-context)](https://pypi.org/project/portable-llm-context/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ### Tested on
@@ -19,7 +17,7 @@ Compatibility is based on maintainer testing; package installation depends on th
 
 An open-source Python library for transferring structured context between LLM conversations. No extra API keys, no external services, and no runtime dependencies.
 
-> Alpha (0.2.0). Package installation requires a published version and a compatible Python environment.
+> Alpha (0.3.0). Package installation requires a published version and a compatible Python environment.
 
 ## Transfer your context in one prompt
 
@@ -32,7 +30,9 @@ constraints, preferences, references, open questions and next steps.
 Omit secrets and unnecessary personal data. Do not invent missing information.
 
 Run the following Python code, constructing the context dictionary from
-the conversation (summary is a string; the other sections are lists of strings).
+the conversation (summary is a string; optional source is a string; goals,
+facts, decisions, constraints, preferences, artifacts, open_questions and
+next_steps are lists of strings).
 
 !pip install portable-llm-context
 
@@ -73,12 +73,28 @@ export(context, format="json", path="context.json")
 ```
 
 Privacy filtering is enabled by default for `export(context)`. It masks
-recognizable email addresses and selected credential patterns; it is not
-a comprehensive PII detector. Use `privacy=False` only when appropriate.
+recognizable email addresses, private-key blocks, URL credentials,
+selected secret query parameters, bearer tokens, JWT-like tokens and
+selected credential patterns. It is not a comprehensive PII detector. Use `privacy=False` only when appropriate.
 `max_chars` enforces a hard character budget without silent truncation.
 Calling `export()` without context returns an extraction prompt, not
 conversation data. The original `export_context` API remains compatible
 and does not automatically redact data.
+
+## Compact exports (optional)
+
+Reduce formatting overhead without discarding supplied context:
+
+```python
+print(export(context, mode="compact"))
+print(export(context, format="json", mode="compact"))
+```
+
+Compact Markdown reduces blank lines around headings. Compact JSON removes
+indentation and empty optional fields while retaining all populated fields;
+it can be loaded by the same JSON API. Use `max_chars` to enforce a hard
+character budget after redaction and formatting. No semantic compression,
+token counting, or guaranteed token savings are claimed.
 
 ## Combine context
 
@@ -105,7 +121,9 @@ python -m unittest discover -s tests -v
 ```
 
 The optional CLI remains available for developers. Run
-`portable-llm-context --help` for details.
+`portable-llm-context --help` for details. The JSON-to-Markdown command
+also accepts `--mode compact`. For default privacy filtering use the
+`export()` Python API.
 
 ## Limitations
 

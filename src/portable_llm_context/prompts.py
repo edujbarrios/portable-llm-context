@@ -18,11 +18,14 @@ optional string 'source', and optional lists of strings: 'goals', 'facts',
 
 If Python execution and package installation are available, install with:
     !pip install portable-llm-context
+In a terminal-based agent, use python -m pip install portable-llm-context.
 Then execute:
     from portable_llm_context import export
     print(export(context))
 where context is the dictionary you constructed. Present the returned text in
 one copyable Markdown code block; optionally export a .md or .json file on
-request. Review the result for sensitive information even with privacy filtering. Never claim execution if it failed. If Python is unavailable, state
-that and offer a clearly labeled manual Markdown handoff.
+request. For smaller output, use export(context, format="json", mode="compact").
+Review the result for sensitive information even with privacy filtering.
+Never claim execution if it failed. If installation or Python execution fails,
+report the error and offer a clearly labeled manual Markdown handoff.
 """

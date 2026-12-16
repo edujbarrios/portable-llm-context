@@ -4,9 +4,14 @@ from .core import Context, SECTIONS, export_context
 from .prompts import export_prompt
 
 _PATTERNS = (
+    # Process multiline private keys before individual credential patterns.
+    (re.compile(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY-----|$)"), "[PRIVATE_KEY_REDACTED]"),
+    (re.compile(r"(?i)(\b[a-z][a-z0-9+.-]*://)[^/\s@]+:[^/\s@]+@"), r"\1[USERINFO_REDACTED]@"),
+    (re.compile(r"(?i)([?&](?:api[_-]?key|access[_-]?token|token|password|secret|signature|x-amz-signature)=)[^&#\s]+"), r"\1[SECRET_REDACTED]"),
     (re.compile(r"(?i)\bBearer[ \t]+[A-Za-z0-9._~+/\-=]{8,}"), "Bearer [REDACTED]"),
-    (re.compile(r"\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}|AKIA[A-Z0-9]{16})\b"), "[SECRET_REDACTED]"),
-    (re.compile(r"(?i)(\b(?:api[_ -]?key|password|passwd|secret|access[_ -]?token)\b[ \t]*[:=][ \t]*)(?:\"[^\"\r\n]+\"|'[^'\r\n]+'|[^\s,;]+)"), r"\1[SECRET_REDACTED]"),
+    (re.compile(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b"), "[TOKEN_REDACTED]"),
+    (re.compile(r"\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}|AKIA[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{10,})\b"), "[SECRET_REDACTED]"),
+    (re.compile(r"""(?i)(\b(?:api[_ -]?key|password|passwd|secret|access[_ -]?token|refresh[_ -]?token|client[_ -]?secret)\b["']?[ \t]*[:=][ \t]*)(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,;&#]+)"""), r"\1[SECRET_REDACTED]"),
     (re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"), "[EMAIL_REDACTED]"),
 )
 
@@ -31,7 +36,7 @@ def _private(context):
 
 
 def export(context=None, *, format="markdown", path=None, privacy=True,
-           max_chars=None):
+           max_chars=None, mode="standard"):
     """Return copyable context, or extraction instructions if no context is supplied.
 
     A source LLM must supply the actual context. Privacy filtering is heuristic
@@ -40,13 +45,15 @@ def export(context=None, *, format="markdown", path=None, privacy=True,
     if type(privacy) is not bool:
         raise TypeError("privacy must be a bool")
     if context is None:
-        if path is not None or format != "markdown" or max_chars is not None or not privacy:
+        if (path is not None or format != "markdown" or max_chars is not None
+                or not privacy or mode != "standard"):
             raise ValueError("Supply context before selecting export options")
         return export_prompt()
     context = _context(context)
     if privacy:
         context = _private(context)
-    return export_context(context, format=format, path=path, max_chars=max_chars)
+    return export_context(context, format=format, path=path,
+                          max_chars=max_chars, mode=mode)
 
 
 def merge_contexts(*contexts):

@@ -15,7 +15,7 @@ jobs:
   build:
     # The push path is a guarded trigger for this specific release.
     if: >-
-      github.event_name == 'release' || github.event.head_commit.message == 'ci: match PyPI trusted publisher environment for v0.2.0'
+      github.event_name == 'release' || github.event.head_commit.message == 'release: portable LLM context v0.3.0'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
           python -m pip install -e .
       - name: Verify release tag matches package version
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name || 'v0.2.0' }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || 'v0.3.0' }}
         run: |
           python -c "import os, importlib.metadata as m; tag = os.environ['RELEASE_TAG']; version = m.version('portable-llm-context'); assert tag == 'v' + version, f'Tag {tag} does not match v{version}'"
       - name: Run tests
@@ -64,6 +64,27 @@ jobs:
       - name: Publish to PyPI via Trusted Publishing
         uses: pypa/gh-action-pypi-publish@release/v1
 
+  verify-pypi:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install published package from PyPI
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || 'v0.3.0' }}
+        run: |
+          python -m venv /tmp/pypi-check
+          for attempt in 1 2 3 4 5; do
+            if /tmp/pypi-check/bin/python -m pip install --no-cache-dir --index-url https://pypi.org/simple/ "portable-llm-context==${RELEASE_TAG#v}"; then
+              break
+            fi
+            if [ "$attempt" -eq 5 ]; then exit 1; fi
+            sleep 10
+          done
+          /tmp/pypi-check/bin/python -c "import os, importlib.metadata as m; from portable_llm_context import export; assert m.version('portable-llm-context') == os.environ['RELEASE_TAG'][1:]; assert 'Smoke test' in export({'summary': 'Smoke test'}, mode='compact')"
+
   github-release:
     if: github.event_name == 'push'
     needs: publish
@@ -75,4 +96,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.2.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.2.0 — In-chat improvements" --notes "Simplified export API, heuristic privacy filtering, context merging, and PyPI-first documentation."
+          gh release create v0.3.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.3.0 — Compact context and privacy improvements" --notes "Lossless compact exports, expanded heuristic privacy filtering, terminal-agent guidance, and simplified documentation."

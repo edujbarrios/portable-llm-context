@@ -80,25 +80,31 @@ class Context:
             **{field: list(getattr(self, field)) for field, _ in SECTIONS},
         }
 
-    def to_json(self):
-        return json.dumps(self.to_dict(), ensure_ascii=False, indent=2)
+    def to_json(self, *, compact=False):
+        data = self.to_dict()
+        if compact:
+            # Empty optional fields are restored by Context.from_dict.
+            data = {key: value for key, value in data.items() if value}
+            return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        return json.dumps(data, ensure_ascii=False, indent=2)
 
-    def to_markdown(self):
+    def to_markdown(self, *, compact=False):
+        gap = [] if compact else [""]
         lines = [
             "# Portable LLM Context",
-            "",
+            *gap,
             f"Schema version: {SCHEMA_VERSION}",
             "",
             HANDOFF,
             "",
         ]
         if self.source:
-            lines += ["## Source", "", self.source, ""]
-        lines += ["## Summary", "", self.summary, ""]
+            lines += ["## Source", *gap, self.source, ""]
+        lines += ["## Summary", *gap, self.summary, ""]
         for field, title in SECTIONS:
             items = getattr(self, field)
             if items:
-                lines += [f"## {title}", ""]
+                lines += [f"## {title}", *gap]
                 for item in items:
                     lines.append("- " + item.replace("\n", "\n  "))
                 lines.append("")
@@ -111,18 +117,24 @@ def export_context(
     format: str = "markdown",
     path: Optional[Union[str, Path]] = None,
     max_chars: Optional[int] = None,
+    mode: str = "standard",
 ) -> str:
     """Return copyable text; optionally write a UTF-8 file.
 
     A character budget is a hard limit, not a token estimate. Oversized
     documents raise an error instead of silently dropping information.
+    Compact mode removes formatting overhead and empty optional JSON fields,
+    without summarizing or truncating supplied content.
     """
     if not isinstance(context, Context):
         context = Context.from_dict(context)
+    if mode not in ("standard", "compact"):
+        raise ValueError("mode must be 'standard' or 'compact'")
+    compact = mode == "compact"
     if format in ("markdown", "md"):
-        result = context.to_markdown()
+        result = context.to_markdown(compact=compact)
     elif format == "json":
-        result = context.to_json()
+        result = context.to_json(compact=compact)
     else:
         raise ValueError("format must be 'markdown', 'md', or 'json'")
     if max_chars is not None:

@@ -14,6 +14,7 @@ def main():
     convert.add_argument("--format", choices=("markdown", "json"), default="markdown")
     convert.add_argument("--output")
     convert.add_argument("--max-chars", type=int)
+    convert.add_argument("--mode", choices=("standard", "compact"), default="standard")
     args = parser.parse_args()
     if args.command == "prompt":
         print(export_prompt())
@@ -21,7 +22,7 @@ def main():
     try:
         result = export_context(
             load_context(args.input), format=args.format,
-            path=args.output, max_chars=args.max_chars,
+            path=args.output, max_chars=args.max_chars, mode=args.mode,
         )
         if args.output is None:
             print(result)
