@@ -19,7 +19,7 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/edujbarrios/-portable-llm-context"
+Repository = "https://github.com/edujbarrios/portable-llm-context"
 
 [project.scripts]
 portable-llm-context = "portable_llm_context.__main__:main"
