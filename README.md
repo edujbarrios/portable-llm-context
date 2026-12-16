@@ -4,7 +4,15 @@
 
 An open-source, zero-runtime-dependency Python library for transferring structured conversational context between LLMs, with an in-chat-first workflow.
 
-> Alpha (0.1.0). Not published on PyPI yet.
+> Alpha (0.1.0). Early development release.
+
+## Installation
+
+For published versions, install from PyPI:
+
+```bash
+python -m pip install portable-llm-context
+```
 
 ## Developer installation (editable)
 
