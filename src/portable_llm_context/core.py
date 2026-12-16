@@ -150,6 +150,22 @@ def export_context(
     return result
 
 
+def _unique_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key!r}")
+        result[key] = value
+    return result
+
+
+def parse_context(text: str) -> Context:
+    """Validate pasted JSON context; reject ambiguous duplicate object keys."""
+    if not isinstance(text, str):
+        raise TypeError("JSON context must be a string")
+    return Context.from_dict(json.loads(text, object_pairs_hook=_unique_pairs))
+
+
 def load_context(path: Union[str, Path]) -> Context:
     """Load and validate a JSON context file without executing its contents."""
-    return Context.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+    return parse_context(Path(path).read_text(encoding="utf-8"))

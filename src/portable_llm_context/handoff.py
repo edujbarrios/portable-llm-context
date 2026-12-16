@@ -1,6 +1,6 @@
 """Small, in-chat-first API and deterministic privacy helpers."""
 import re
-from .core import Context, SECTIONS, export_context
+from .core import Context, SECTIONS, export_context, parse_context
 from .prompts import export_prompt
 
 _PATTERNS = (
@@ -23,7 +23,11 @@ def _redact(value):
 
 
 def _context(value):
-    return value if isinstance(value, Context) else Context.from_dict(value)
+    if isinstance(value, Context):
+        return value
+    if isinstance(value, str):
+        return parse_context(value)
+    return Context.from_dict(value)
 
 
 def _private(context):
@@ -39,8 +43,9 @@ def export(context=None, *, format="markdown", path=None, privacy=True,
            max_chars=None, mode="standard"):
     """Return copyable context, or extraction instructions if no context is supplied.
 
-    A source LLM must supply the actual context. Privacy filtering is heuristic
-    and cannot guarantee that all sensitive information is removed.
+    Accept a Context, mapping, or serialized JSON string. A source LLM must
+    supply the actual context. Privacy filtering is heuristic and cannot
+    guarantee that all sensitive information is removed.
     """
     if type(privacy) is not bool:
         raise TypeError("privacy must be a bool")
@@ -54,6 +59,33 @@ def export(context=None, *, format="markdown", path=None, privacy=True,
         context = _private(context)
     return export_context(context, format=format, path=path,
                           max_chars=max_chars, mode=mode)
+
+
+def inspect_context(context, *, format="markdown", privacy=True):
+    """Measure standard and compact exports without returning context contents.
+
+    Counts describe the supplied, optionally redacted context only; they
+    are not estimates of conversation length or tokenizer usage.
+    """
+    if type(privacy) is not bool:
+        raise TypeError("privacy must be a bool")
+    value = _context(context)
+    if privacy:
+        value = _private(value)
+    standard = export_context(value, format=format)
+    compact = export_context(value, format=format, mode="compact")
+    fields = {field: len(getattr(value, field)) for field, _ in SECTIONS}
+    return {
+        "format": "markdown" if format == "md" else format,
+        "privacy_enabled": privacy,
+        "section_counts": fields,
+        "total_items": sum(fields.values()),
+        "standard_chars": len(standard),
+        "compact_chars": len(compact),
+        "standard_bytes": len(standard.encode("utf-8")),
+        "compact_bytes": len(compact.encode("utf-8")),
+        "chars_saved": len(standard) - len(compact),
+    }
 
 
 def merge_contexts(*contexts):

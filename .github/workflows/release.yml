@@ -15,7 +15,7 @@ jobs:
   build:
     # The push path is a guarded trigger for this specific release.
     if: >-
-      github.event_name == 'release' || github.event.head_commit.message == 'release: portable LLM context v0.3.0'
+      github.event_name == 'release' || github.event.head_commit.message == 'release: portable LLM context v0.4.0'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
           python -m pip install -e .
       - name: Verify release tag matches package version
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name || 'v0.3.0' }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || 'v0.4.0' }}
         run: |
           python -c "import os, importlib.metadata as m; tag = os.environ['RELEASE_TAG']; version = m.version('portable-llm-context'); assert tag == 'v' + version, f'Tag {tag} does not match v{version}'"
       - name: Run tests
@@ -73,7 +73,7 @@ jobs:
           python-version: "3.12"
       - name: Install published package from PyPI
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name || 'v0.3.0' }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || 'v0.4.0' }}
         run: |
           python -m venv /tmp/pypi-check
           for attempt in 1 2 3 4 5; do
@@ -87,7 +87,7 @@ jobs:
 
   github-release:
     if: github.event_name == 'push'
-    needs: publish
+    needs: verify-pypi
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -96,4 +96,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.3.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.3.0 — Compact context and privacy improvements" --notes "Lossless compact exports, expanded heuristic privacy filtering, terminal-agent guidance, and simplified documentation."
+          gh release create v0.4.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.4.0 — Portable JSON and context inspection" --notes "Paste-ready JSON import, strict duplicate-key validation, export size inspection, and a redesigned quick-start README."

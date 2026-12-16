@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "portable-llm-context"
-version = "0.3.0"
+version = "0.4.0"
 description = "Portable, structured conversation context for LLM handoffs."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -20,6 +20,8 @@ classifiers = [
 
 [project.urls]
 Repository = "https://github.com/edujbarrios/portable-llm-context"
+Issues = "https://github.com/edujbarrios/portable-llm-context/issues"
+Changelog = "https://github.com/edujbarrios/portable-llm-context/blob/main/CHANGELOG.md"
 
 [project.scripts]
 portable-llm-context = "portable_llm_context.__main__:main"
