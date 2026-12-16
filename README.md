@@ -11,8 +11,11 @@
 
 [![Claude](https://img.shields.io/badge/Tested%20on-Claude-D97757?logo=claude&logoColor=white)](https://claude.ai/)
 [![Claude Code](https://img.shields.io/badge/Tested%20on-Claude%20Code-D97757?logo=claude&logoColor=white)](https://claude.com/product/claude-code)
+[![OpenAI Codex](https://img.shields.io/badge/Tested%20on-OpenAI%20Codex-111111)](https://openai.com/codex/)
 
 Compatibility is based on maintainer testing; package installation depends on the host's Python and network permissions.
+
+> **OpenAI compatibility:** Tested successfully in Codex. The standard ChatGPT chat environment is currently unsupported for the Python-based workflow: installation from PyPI failed in our tests due to network/package availability restrictions. A manual text handoff remains possible, but it does not execute this library.
 
 An open-source Python library for transferring structured context between LLM conversations. No extra API keys, no external services, and no runtime dependencies.
 
@@ -20,7 +23,7 @@ An open-source Python library for transferring structured context between LLM co
 
 ## Transfer your context in one prompt
 
-Copy this entire block into your current chat:
+Copy this entire block into a supported chat or coding agent (Claude, Claude Code, or Codex):
 
 ```text
 Extract the relevant context from this conversation for another LLM.
@@ -43,7 +46,9 @@ the error and offer a clearly labeled manual handoff.
 Copy the resulting text into a new chat. No terminal or manual dictionary
 construction is needed from the user. The source LLM must supply the
 context; Python cannot access chat history on its own. Some chat sandboxes
-cannot install external packages. Review the result before sharing it.
+cannot install external packages. In terminal-based agents, use
+`python -m pip install portable-llm-context` instead of notebook-style `!pip`
+if needed. Review the result before sharing it.
 
 ## Python API (optional)
 
