@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Add optional lossless image data URIs and `image_from_file()` for explicitly accessible PNG, JPEG, GIF and WebP files.
+- Preserve images in Markdown, JSON, compact exports, imports and context merging.
+- Validate base64, image signatures and per-image size; include image payloads in export budgets and inspection.
+- Extend the extraction prompt with safe file-access and missing-image guidance. No automatic chat-history or image retrieval is claimed.
+- Keep text-only context schema 1.0 output unchanged; older readers cannot import the new optional image field.
+
 ## 0.4.0
 
 - Import pasted JSON with `parse_context()` and directly through `export()` and `merge_contexts()`.

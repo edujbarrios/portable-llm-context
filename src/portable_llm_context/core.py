@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Tuple, Union
 
+from .images import _images
+
 SCHEMA_VERSION = "1.0"
 SECTIONS = (
     ("goals", "Goals"),
@@ -52,12 +54,14 @@ class Context:
     artifacts: Tuple[str, ...] = ()
     open_questions: Tuple[str, ...] = ()
     next_steps: Tuple[str, ...] = ()
+    images: Tuple[str, ...] = ()
 
     def __post_init__(self):
         object.__setattr__(self, "summary", _string(self.summary, "summary", True))
         object.__setattr__(self, "source", _string(self.source, "source"))
         for field, _ in SECTIONS:
             object.__setattr__(self, field, _items(getattr(self, field), field))
+        object.__setattr__(self, "images", _images(self.images))
 
     @classmethod
     def from_dict(cls, data):
@@ -67,7 +71,7 @@ class Context:
         version = data.pop("schema_version", SCHEMA_VERSION)
         if version != SCHEMA_VERSION:
             raise ValueError(f"Unsupported schema version: {version!r}")
-        allowed = {"summary", "source", *(field for field, _ in SECTIONS)}
+        allowed = {"summary", "source", "images", *(field for field, _ in SECTIONS)}
         if set(data) - allowed:
             raise ValueError("Unknown context fields")
         return cls(**data)
@@ -78,6 +82,7 @@ class Context:
             "summary": self.summary,
             "source": self.source,
             **{field: list(getattr(self, field)) for field, _ in SECTIONS},
+            **({"images": list(self.images)} if self.images else {}),
         }
 
     def to_json(self, *, compact=False):
@@ -108,6 +113,10 @@ class Context:
                 for item in items:
                     lines.append("- " + item.replace("\n", "\n  "))
                 lines.append("")
+        if self.images:
+            lines += ["## Images (base64 data URIs)", *gap]
+            lines += ["- " + image for image in self.images]
+            lines.append("")
         return "\n".join(lines).rstrip() + "\n"
 
 

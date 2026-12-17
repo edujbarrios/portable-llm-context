@@ -36,6 +36,7 @@ def _private(context):
         data[key] = _redact(data[key])
     for key, _ in SECTIONS:
         data[key] = [_redact(item) for item in data[key]]
+    # Binary image data is deliberately not altered by text redaction.
     return Context.from_dict(data)
 
 
@@ -45,7 +46,9 @@ def export(context=None, *, format="markdown", path=None, privacy=True,
 
     Accept a Context, mapping, or serialized JSON string. A source LLM must
     supply the actual context. Privacy filtering is heuristic and cannot
-    guarantee that all sensitive information is removed.
+    guarantee that all sensitive information is removed. Explicitly supplied
+    images are preserved verbatim; privacy filtering cannot redact pixels or
+    embedded metadata.
     """
     if type(privacy) is not bool:
         raise TypeError("privacy must be a bool")
@@ -75,6 +78,8 @@ def inspect_context(context, *, format="markdown", privacy=True):
     standard = export_context(value, format=format)
     compact = export_context(value, format=format, mode="compact")
     fields = {field: len(getattr(value, field)) for field, _ in SECTIONS}
+    if value.images:
+        fields["images"] = len(value.images)
     return {
         "format": "markdown" if format == "md" else format,
         "privacy_enabled": privacy,
@@ -105,6 +110,7 @@ def merge_contexts(*contexts):
             for index, value in enumerate(values, 1)
         ),
         source="Multiple contexts",
+        images=tuple(image for value in values for image in value.images),
         **{field: tuple(item for value in values for item in getattr(value, field))
            for field, _ in SECTIONS},
     )
